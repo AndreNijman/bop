@@ -13,7 +13,7 @@
 // cool (#2a2050), lights lean warm (#fff0c0), 3-5 tones per material,
 // characters and props outlined in ink #26181e, terrain shaded but not inked.
 
-import { THEMES, COLORS, ABILITY_BY_ID, clamp } from './data.js?v=20261027-2';
+import { THEMES, COLORS, ABILITY_BY_ID, clamp } from './data.js?v=20261220-1';
 
 const TAU = Math.PI * 2;
 export const PPU = 24;

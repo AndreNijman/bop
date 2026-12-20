@@ -101,7 +101,11 @@ export const ABILITIES = [
   },
   {
     id: 'beam', name: 'Beam', kind: 'channel', family: 'offensive', tag: 'fire',
-    cd: 5.7, fuel: 6.1, startup: 1.2, active: 4.9, range: 7.0, push: 12, weight: 1,
+    // Shorter, nearer and slower to come back than the reference (5.7 s cd, 4.9 s
+    // active, 7.0 range): in a player's hands a long sweep of instant death was
+    // the strongest thing in the game. The bots barely hold it, so balance.mjs
+    // cannot see that.
+    cd: 7.5, fuel: 4.0, startup: 1.2, active: 2.8, range: 5.5, push: 12, weight: 1,
     blurb: 'A sweeping laser that incinerates bopls, shoves objects and sets off anything explosive.',
   },
   {

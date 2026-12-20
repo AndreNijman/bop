@@ -683,6 +683,35 @@ button.color-choice.selected { box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(-
 }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* Eliminated mid-round: the picker docks at the bottom of the screen and the
+   rest of the menu layer lets the round show (and clicks fall) through, so the
+   players still in it can be watched. */
+#menus.spectate { background: none; pointer-events: none; overflow: hidden; }
+#menus.spectate #draft {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(100% - 20px, 1180px);
+  min-height: 0;
+  max-height: 50dvh;
+  padding: 12px 14px max(14px, env(safe-area-inset-bottom));
+  gap: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgba(38, 24, 30, 0.86);
+  box-shadow: 0 0 0 3px var(--ink);
+  pointer-events: auto;
+  transform: translateX(-50%);
+}
+#menus.spectate #draft h2 { font-size: clamp(18px, 2.6vmin, 26px); }
+#menus.spectate .draft-row { padding: 10px 12px 12px 20px; }
+#menus.spectate .draft-row .ability-picker { max-height: min(22dvh, 240px); }
+#menus.spectate #draft-standings { display: none; }
+#draft.tucked > :not(.screen-head) { display: none; }
+@media (max-height: 560px) {
+  #menus.spectate #draft { max-height: 62dvh; }
+  #menus.spectate .draft-row .ability-picker { max-height: 30dvh; }
+}
 @media (max-width: 760px) {
   .screen { justify-content: flex-start; }
   #landing { display: flex; justify-content: center; }

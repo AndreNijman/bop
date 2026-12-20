@@ -5,7 +5,7 @@
 // live in sim.js, all the numbers live in data.js, so this file never decides
 // anything about the game itself.
 
-import { TUNE, ABILITIES, ABILITY_BY_ID, SELECTABLE_ABILITIES, resolveLoadout, COLORS, MAPS, BOT_NAMES, clamp } from './data.js?v=20261027-2';
+import { TUNE, ABILITIES, ABILITY_BY_ID, SELECTABLE_ABILITIES, resolveLoadout, COLORS, MAPS, BOT_NAMES, clamp } from './data.js?v=20261220-1';
 import { createWorld, step, applyInput, applySnapshot, interpolatedPose, markSpeculative, snapshot } from './sim.js?v=20261027-2';
 import { createBrain, driveBot } from './bots.js?v=20261027-2';
 import { createRenderer, paintAbilityIcon, paintBrand as paintBrandScene } from './render.js?v=20261029-1';
@@ -90,6 +90,7 @@ canvas.addEventListener('mousedown', event => { if (event.button === 1) event.pr
 canvas.addEventListener('auxclick', event => { if (event.button === 1) event.preventDefault(); });
 canvas.addEventListener('pointerdown', event => {
   audio.resume();
+  if (G.screen !== 'play') return;
   if (event.pointerType === 'touch') { usingTouch = true; handleTouchDown(event); return; }
   pointer.active = true;
   pointer.buttons[event.button === 1 ? 2 : event.button === 2 ? 1 : 0] = true;
@@ -205,6 +206,7 @@ const SCREENS = ['landing', 'online', 'couch', 'lobby', 'draft', 'results', 'abi
 function show(name) {
   G.screen = name;
   for (const id of SCREENS) $(id).hidden = id !== name;
+  if (name !== 'draft') $('menus').classList.remove('spectate');
   const playing = name === 'play';
   $('menus').classList.toggle('hide', playing);
   $('hud').hidden = !playing;
@@ -552,6 +554,13 @@ function offlineFinishRound() {
 // Draft UI
 // ---------------------------------------------------------------------------
 
+function setDraftTucked(tucked) {
+  $('draft').classList.toggle('tucked', tucked);
+  $('draft-tuck').textContent = tucked ? 'Show' : 'Hide';
+  $('draft-tuck').setAttribute('aria-expanded', String(!tucked));
+}
+$('draft-tuck').addEventListener('click', () => setDraftTucked(!$('draft').classList.contains('tucked')));
+
 function renderDraft() {
   const wrap = $('draft-rows');
   const pickerScroll = new Map([...wrap.querySelectorAll('.draft-row')].map(node => [node.dataset.pid, node.querySelector('.ability-picker')?.scrollTop || 0]));
@@ -562,6 +571,10 @@ function renderDraft() {
     slot: document.activeElement.dataset.slot,
   } : null;
   wrap.innerHTML = '';
+  const spectating = Boolean(G.draft?.midRound);
+  $('menus').classList.toggle('spectate', spectating);
+  $('draft-tuck').hidden = !spectating;
+  if (!spectating) setDraftTucked(false);
   if (!G.draft) return;
   $('draft-title').textContent = G.draft.midRound
     ? 'Choose abilities for next round'
@@ -1110,6 +1123,7 @@ function openEliminatedSelect(player) {
   if (!record || G.screen !== 'play') return;
   const held = editableLoadout(player.loadout.length ? player.loadout : record.abilities);
   G.draft = { rows: [{ pid: player.pid, held, picked: false, slot: 0 }], midRound: true, left: 0, deadline: Infinity };
+  setDraftTucked(false);
   renderDraft();
   show('draft');
 }
@@ -1406,8 +1420,10 @@ function frame(now) {
     updateHud();
   } else if (world && G.screen === 'draft') {
     const poseTime = interpolationTime(now);
+    const watching = Boolean(G.draft?.midRound);
     renderer.draw(world, {
-      localPid: G.you, time: now / 1000, showNames: false, colorOf: () => 0,
+      localPid: G.you, time: now / 1000, showNames: watching,
+      colorOf: watching ? pid => G.roster.find(r => r.pid === pid)?.color ?? 0 : () => 0,
       poseOf: body => renderPose(body, now, poseTime, G.renderAlpha),
     });
   } else {
